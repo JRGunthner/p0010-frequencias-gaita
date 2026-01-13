@@ -4,7 +4,7 @@
 
 fechando
 --------
-abrindo
+abrindo     C# E C
 
  D2 d2 G1 g1
  B1 b1 C2 c2

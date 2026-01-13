@@ -4,7 +4,7 @@
 
 fechando
 --------
-abrindo
+abrindo     F# A F
 
  G2 g2 C2 c2
  E2 e2 F2 f2

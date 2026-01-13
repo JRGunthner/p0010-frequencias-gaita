@@ -1,9 +1,10 @@
 // Notas ponto_c_f_21_8:
 // C/F : Am/Dm
+// C/F : Am/Dm
 
 fechando
 --------
-abrindo
+abrindo     B D A#
 
  C2 c2 F1  f1
  A1 a1 A#1 a#1

@@ -1,10 +1,10 @@
 // Notas ponto_e_a_21_8:
-// E/A : C#m/F#m
+// E/A  : C#m/F#m
 // Fb/A : Dbm/Gb
 
 fechando
 --------
-abrindo
+abrindo     D# F# D
 
   E2 e2  A1 a1
  C#2 c#2 D2 d2
