@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>t</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<h1>t</h1>
+
+<div class="row">
+    <label for="instrumento">i:</label>
+    <select id="instrumento">
+        <option value="std:acoustic_grand_piano-mp3">acoustic_grand_piano-mp3</option>
+        <option value="std:celesta-mp3">celesta-mp3</option>
+        <option value="std:agogo-mp3">agogo-mp3</option>
+        <option value="std:accordion-mp3">accordion-mp3</option>
+        <option value="std:acoustic_guitar_nylon-mp3">acoustic_guitar_nylon-mp3</option>
+        <option value="std:alto_sax-mp3">alto_sax-mp3</option>
+        <option value="std:cello-mp3">cello-mp3</option>
+    </select>
+    <button id="btnRecarregar" type="button">Recarregar</button>
+</div>
+
+<div class="keys">
+    <div>Padrão: <strong>A</strong> (C4) · <strong>W</strong> (Db4) · <strong>S</strong> (D4) · <strong>E</strong> (Eb4)
+        · <strong>D</strong> (E4) · <strong>F</strong> (F4) · <strong>T</strong> (Gb4) · <strong>G</strong> (G4) ·
+        <strong>Y</strong> (Ab4) · <strong>H</strong> (A4) · <strong>U</strong> (Bb4) · <strong>J</strong> (B4) ·
+        <strong>K</strong> (C5)
+    </div>
+    <div>Personalizados: configure um arquivo <code>.js</code> em <code>custom_instruments</code> e clique em
+        Recarregar.
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
