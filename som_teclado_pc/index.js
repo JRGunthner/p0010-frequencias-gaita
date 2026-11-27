@@ -55,6 +55,21 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    if (urlPath === "/sound-sources") {
+        fs.readdir(soundsDir, {withFileTypes: true}, (err, entries) => {
+            if (err) {
+                console.error("Erro ao listar fontes de som:", err);
+                res.writeHead(500, {"Content-Type": "text/plain; charset=utf-8"});
+                res.end("Erro ao listar fontes de som");
+                return;
+            }
+            const fontes = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+            res.writeHead(200, {"Content-Type": "application/json; charset=utf-8"});
+            res.end(JSON.stringify(fontes));
+        });
+        return;
+    }
+
     if (urlPath === "/custom-instruments") {
         const customDir = path.resolve("instrumentos");
         fs.readdir(customDir, (err, files) => {

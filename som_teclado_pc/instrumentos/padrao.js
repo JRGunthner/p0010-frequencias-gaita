@@ -1,0 +1,26 @@
+export const instrumento = {
+    fonte: "acoustic_grand_piano-mp3",
+    teclas: {
+        "\\": "C3",
+        z: "D3",
+        x: "E3",
+        c: "F3",
+        v: "G3",
+        b: "A3",
+        n: "B3",
+        m: "C4",
+        ",": "D4",
+        ".": "E4",
+        ";": "F4",
+        "/": "G4",
+
+        a: "Db3",
+        s: "Eb3",
+        f: "Gb3",
+        g: "Ab3",
+        h: "Bb3",
+        k: "Db4",
+        l: "Eb4",
+        "~": "Gb4",
+    },
+};

@@ -10,7 +10,7 @@
 <h1>t</h1>
 
 <div class="row">
-    <label for="instrumento">i:</label>
+    <label for="instrumento">Instrumento:</label>
     <select id="instrumento">
         <option value="std:acoustic_grand_piano-mp3">acoustic_grand_piano-mp3</option>
         <option value="std:celesta-mp3">celesta-mp3</option>
@@ -19,6 +19,10 @@
         <option value="std:acoustic_guitar_nylon-mp3">acoustic_guitar_nylon-mp3</option>
         <option value="std:alto_sax-mp3">alto_sax-mp3</option>
         <option value="std:cello-mp3">cello-mp3</option>
+    </select>
+    <label for="fonte">Fonte do som:</label>
+    <select id="fonte">
+        <option value="">Original do instrumento</option>
     </select>
     <button id="btnRecarregar" type="button">Recarregar</button>
 </div>
@@ -29,7 +33,7 @@
         <strong>Y</strong> (Ab4) · <strong>H</strong> (A4) · <strong>U</strong> (Bb4) · <strong>J</strong> (B4) ·
         <strong>K</strong> (C5)
     </div>
-    <div>Personalizados: configure um arquivo <code>.js</code> em <code>custom_instruments</code> e clique em
+    <div>Personalizados: configure um arquivo <code>.js</code> em <code>instrumentos</code> e clique em
         Recarregar.
     </div>
     <div id="status" role="status" aria-live="polite"></div>

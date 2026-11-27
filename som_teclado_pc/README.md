@@ -28,6 +28,13 @@ nome do arquivo. O botão também atualiza o instrumento selecionado após ediç
 Erros de configuração e áudio aparecem na página. Arquivos antigos que exportam
 `notasInstrumento` continuam funcionando.
 
+Na tela, **Fonte do som** permite trocar o timbre sem alterar o mapeamento de
+teclas ou o fole. A opção **Original do instrumento** respeita as fontes
+configuradas no arquivo, inclusive as fontes individuais das teclas. As demais
+opções aplicam a fonte escolhida a todas as notas. Clique em **Recarregar** após
+adicionar fontes à pasta `sounds`. Se alguma nota não existir na fonte escolhida,
+um erro será exibido na tela.
+
 ### Instrumento com fole
 
 `instrumentos` é um exemplo de gaita diatônica em dó.

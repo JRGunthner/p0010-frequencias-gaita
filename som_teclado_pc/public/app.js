@@ -1,25 +1,34 @@
+window.webkitAudioContext = undefined;
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 const ctx = new AudioCtx();
 
 const selectInst = document.getElementById("instrumento");
+const selectFonte = document.getElementById("fonte");
 const btnRecarregar = document.getElementById("btnRecarregar");
 const status = document.getElementById("status");
 let ultimaAtivacao = 0;
 
 const notasPadrao = [
-    {tecla: "a", nota: "C4"},
-    {tecla: "w", nota: "Db4"},
-    {tecla: "s", nota: "D4"},
-    {tecla: "e", nota: "Eb4"},
-    {tecla: "d", nota: "E4"},
-    {tecla: "f", nota: "F4"},
-    {tecla: "t", nota: "Gb4"},
-    {tecla: "g", nota: "G4"},
-    {tecla: "y", nota: "Ab4"},
-    {tecla: "h", nota: "A4"},
-    {tecla: "u", nota: "Bb4"},
-    {tecla: "j", nota: "B4"},
-    {tecla: "k", nota: "C5"},
+    {tecla: "\\", nota: "C4"},
+    {tecla: "a", nota: "Db4"},
+    {tecla: "z", nota: "D4"},
+    {tecla: "s", nota: "Eb4"},
+    {tecla: "x", nota: "E4"},
+    {tecla: "c", nota: "F4"},
+    {tecla: "f", nota: "Gb4"},
+    {tecla: "v", nota: "G4"},
+    {tecla: "g", nota: "Ab4"},
+    {tecla: "b", nota: "A4"},
+    {tecla: "h", nota: "Bb4"},
+    {tecla: "n", nota: "B4"},
+    {tecla: "m", nota: "C5"},
+    {tecla: "k", nota: "Db5"},
+    {tecla: ",", nota: "D5"},
+    {tecla: "l", nota: "Eb5"},
+    {tecla: ".", nota: "E5"},
+    {tecla: ";", nota: "F5"},
+    {tecla: "^", nota: "Gb5"},
+    {tecla: "/", nota: "G5"},
 ];
 
 // tecla -> { nota, fonte }
@@ -28,11 +37,14 @@ let teclaFole = null;
 let folePressionado = false;
 const teclasPressionadas = new Set();
 const geracoesNotas = new Map();
+
 // `${fonte}/${nota}` -> AudioBuffer
 const bufferCache = new Map();
 const loadingCache = new Map();
-// tecla -> AudioBufferSourceNode
+
+// tecla -> { src, ganho }
 const activeSources = new Map();
+const duracaoRelease = 0.02;
 
 function getUrl(fonte, nota) {
     return `/sounds/${encodeURIComponent(fonte)}/${encodeURIComponent(nota)}.mp3`;
@@ -110,6 +122,7 @@ async function carregarInstrumentoPersonalizado(nomeArquivo) {
 async function ativarSelecaoAtual() {
     const ativacao = ++ultimaAtivacao;
     const valor = selectInst.value;
+    const fonteSelecionada = selectFonte.value;
     status.textContent = "Carregando instrumento...";
     try {
         const config = valor.startsWith("custom:")
@@ -148,7 +161,7 @@ async function ativarSelecaoAtual() {
                 nota: item.nota,
                 abrindo: item.abrindo,
                 fechando: item.fechando,
-                fonte: item.fonte
+                fonte: fonteSelecionada || item.fonte
             });
         }
 
@@ -164,7 +177,7 @@ async function ativarSelecaoAtual() {
             return;
         }
 
-        for (const tecla of activeSources.keys()) {
+        for (const tecla of teclasPressionadas) {
             pararNota(tecla);
         }
         teclasPressionadas.clear();
@@ -177,7 +190,7 @@ async function ativarSelecaoAtual() {
             return;
         }
 
-        for (const tecla of activeSources.keys()) {
+        for (const tecla of teclasPressionadas) {
             pararNota(tecla);
         }
 
@@ -188,6 +201,23 @@ async function ativarSelecaoAtual() {
         status.textContent = `Erro: ${erro.message}`;
         console.error(erro);
     }
+}
+
+async function popularFontes() {
+    const res = await fetch("/sound-sources");
+    if (!res.ok) {
+        throw new Error(`Não foi possível listar fontes de som: HTTP ${res.status}`);
+    }
+    const fontes = await res.json();
+    const selecaoAnterior = selectFonte.value;
+    [...selectFonte.options].slice(1).forEach((opt) => opt.remove());
+    for (const fonte of fontes) {
+        const opt = document.createElement("option");
+        opt.value = fonte;
+        opt.textContent = fonte;
+        selectFonte.appendChild(opt);
+    }
+    selectFonte.value = fontes.includes(selecaoAnterior) ? selecaoAnterior : "";
 }
 
 async function popularListaCustom() {
@@ -225,6 +255,9 @@ async function dispararNota(tecla) {
     if (ctx.state === "suspended") {
         await ctx.resume();
     }
+    if (geracoesNotas.get(tecla) !== geracao || !teclasPressionadas.has(tecla)) {
+        return;
+    }
 
     const chave = `${entrada.fonte}/${nota}`;
     let buffer = bufferCache.get(chave);
@@ -243,44 +276,54 @@ async function dispararNota(tecla) {
 
     const anterior = activeSources.get(tecla);
     if (anterior) {
-        try {
-            anterior.stop();
-        } catch {
-        }
+        liberarNota(anterior);
     }
 
     const src = ctx.createBufferSource();
+    const ganho = ctx.createGain();
     src.buffer = buffer;
-    src.connect(ctx.destination);
+    src.connect(ganho);
+    ganho.connect(ctx.destination);
     src.start(0);
 
-    activeSources.set(tecla, src);
+    const ativa = {src, ganho};
+    activeSources.set(tecla, ativa);
     src.onended = () => {
-        if (activeSources.get(tecla) === src) {
+        src.disconnect();
+        ganho.disconnect();
+        if (activeSources.get(tecla) === ativa) {
             activeSources.delete(tecla);
         }
     };
 }
 
+function liberarNota({src, ganho}) {
+    const agora = ctx.currentTime;
+    ganho.gain.setValueAtTime(ganho.gain.value, agora);
+    ganho.gain.linearRampToValueAtTime(0, agora + duracaoRelease);
+    src.stop(agora + duracaoRelease);
+}
+
 function pararNota(tecla) {
     geracoesNotas.set(tecla, (geracoesNotas.get(tecla) || 0) + 1);
-    const src = activeSources.get(tecla);
-    if (src) {
-        try {
-            src.stop();
-        } catch {
-        }
+    const ativa = activeSources.get(tecla);
+    if (ativa) {
+        liberarNota(ativa);
         activeSources.delete(tecla);
     }
 }
 
 selectInst.addEventListener("change", () => {
-    ativarSelecaoAtual();
+    ativarSelecaoAtual().then();
+});
+
+selectFonte.addEventListener("change", () => {
+    ativarSelecaoAtual().then();
 });
 
 btnRecarregar.addEventListener("click", async () => {
     try {
-        await popularListaCustom();
+        await Promise.all([popularListaCustom(), popularFontes()]);
         await ativarSelecaoAtual();
     } catch (erro) {
         status.textContent = `Erro: ${erro.message}`;
@@ -289,7 +332,7 @@ btnRecarregar.addEventListener("click", async () => {
 });
 
 window.addEventListener("keydown", (e) => {
-    if (e.repeat) {
+    if (e.repeat || e.target instanceof Element && e.target.closest("select, button, input, textarea")) {
         return;
     }
     const tecla = e.key.toLowerCase();
@@ -298,7 +341,7 @@ window.addEventListener("keydown", (e) => {
             folePressionado = true;
             for (const pressionada of teclasPressionadas) {
                 if (mapaAtivo.get(pressionada)?.abrindo) {
-                    dispararNota(pressionada);
+                    dispararNota(pressionada).then();
                 }
             }
         }
@@ -306,7 +349,7 @@ window.addEventListener("keydown", (e) => {
     }
     if (mapaAtivo.has(tecla)) {
         teclasPressionadas.add(tecla);
-        dispararNota(tecla);
+        dispararNota(tecla).then();
     }
 });
 
@@ -316,7 +359,7 @@ window.addEventListener("keyup", (e) => {
         folePressionado = false;
         for (const pressionada of teclasPressionadas) {
             if (mapaAtivo.get(pressionada)?.abrindo) {
-                dispararNota(pressionada);
+                dispararNota(pressionada).then();
             }
         }
     } else if (teclasPressionadas.delete(tecla)) {
@@ -334,7 +377,7 @@ window.addEventListener("blur", () => {
 
 (async () => {
     try {
-        await popularListaCustom();
+        await Promise.all([popularListaCustom(), popularFontes()]);
         await ativarSelecaoAtual();
     } catch (erro) {
         status.textContent = `Erro: ${erro.message}`;
